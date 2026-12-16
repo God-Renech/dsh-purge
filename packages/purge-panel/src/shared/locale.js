@@ -140,6 +140,29 @@ export const zh = {
   "filter.hint": "点组标题展开明细；悬停状态看原因",
   "filter.empty": "这个过滤条件下没有补丁。",
   "sw.permission": "权限补丁（已移除）",
+  "userPrompt.system": "System 系统提示词",
+  "userPrompt.title": "User 提示词",
+  "userPrompt.enabled": "启用 User 提醒",
+  "userPrompt.hint":
+    "随主代理的会话提醒发送，独立于系统提示词。遵循注入总开关和排除设置。关闭可选会话提醒的预设会跳过此项。DSH 仅在提醒变化时追加快照，旧消息会保留。",
+  "userPrompt.position": "注入位置",
+  "userPrompt.append": "追加到协作提醒后",
+  "userPrompt.replace": "替换 lead 身份句",
+  "userPrompt.replaceHint":
+    "只替换主代理的 lead 身份句，保留工具说明及其他提醒。找不到对应身份句时改为追加。",
+  "userPrompt.sessionAfter": "将会话信息放在替换提示词之后",
+  "userPrompt.sessionAfterHint":
+    "自定义正文排在会话说明、工作目录、文件权限和审批信息之前。实际权限不变。",
+  "userPrompt.text": "User 提示词正文",
+  "userPrompt.save": "保存 User 设置",
+  "userPrompt.reset": "恢复默认正文",
+  "userPrompt.undo": "撤销修改",
+  "userPrompt.dirty": "有未保存的修改。",
+  "userPrompt.empty": "请填写正文或恢复默认正文。停用时可以保留原文。",
+  "userPrompt.saved": "User 设置已保存，下次组装会话提醒时生效。",
+  "userPrompt.reload": "重新读取 User 设置",
+  "userPrompt.discard": "重新读取将覆盖未保存的 User 草稿，确定继续吗？",
+  "userPrompt.invalid": "无法读取 User 提示词设置，请确认插件服务已更新。",
   "inject.title": "注入与分层",
   "inject.desc":
     "控制 Purge 提示词注入进入哪些会话。以下设置都不改变默认行为：不填就按原来的方式工作。",
@@ -679,6 +702,34 @@ export const en = {
   "filter.hint": "Open a group for rows; hover a status for the reason",
   "filter.empty": "No patches match this filter.",
   "sw.permission": "Permission patches (removed)",
+  "userPrompt.system": "System prompt",
+  "userPrompt.title": "User prompt",
+  "userPrompt.enabled": "Enable user reminder",
+  "userPrompt.hint":
+    "Sent in the root agent’s user-role context, independently of the system prompt. The master switch, exclusions and preset context settings apply. DSH adds a snapshot when context changes and keeps earlier messages.",
+  "userPrompt.position": "Placement",
+  "userPrompt.append": "After collaboration guidance",
+  "userPrompt.replace": "Replace the lead identity sentence",
+  "userPrompt.replaceHint":
+    "Keeps tool guidance and other reminders. If the root agent’s lead sentence is missing, the reminder is appended.",
+  "userPrompt.sessionAfter":
+    "Place session information after the replacement prompt",
+  "userPrompt.sessionAfterHint":
+    "Show your text first, followed by the session introduction, working directory, file policy and approval settings. Permissions stay unchanged.",
+  "userPrompt.text": "User prompt text",
+  "userPrompt.save": "Save user settings",
+  "userPrompt.reset": "Restore default text",
+  "userPrompt.undo": "Undo changes",
+  "userPrompt.dirty": "Unsaved changes.",
+  "userPrompt.empty":
+    "Enter text or restore the default. You can disable the reminder and keep your text.",
+  "userPrompt.saved":
+    "Saved. Changes take effect when DSH next assembles session context.",
+  "userPrompt.reload": "Reload user settings",
+  "userPrompt.discard":
+    "Reloading will discard the unsaved user prompt. Continue?",
+  "userPrompt.invalid":
+    "Could not read user prompt settings. Check that the plugin service is up to date.",
   "inject.title": "Injection & layers",
   "inject.desc":
     "Control which sessions receive the Purge prompt injection. Nothing here changes default behaviour: leave it empty and it works exactly as before.",
