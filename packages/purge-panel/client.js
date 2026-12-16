@@ -9270,6 +9270,24 @@ var zh = {
   "filter.hint": "\u70B9\u7EC4\u6807\u9898\u5C55\u5F00\u660E\u7EC6\uFF1B\u60AC\u505C\u72B6\u6001\u770B\u539F\u56E0",
   "filter.empty": "\u8FD9\u4E2A\u8FC7\u6EE4\u6761\u4EF6\u4E0B\u6CA1\u6709\u8865\u4E01\u3002",
   "sw.permission": "\u6743\u9650\u8865\u4E01\uFF08\u5DF2\u79FB\u9664\uFF09",
+  "userPrompt.system": "System \u7CFB\u7EDF\u63D0\u793A\u8BCD",
+  "userPrompt.title": "User \u63D0\u793A\u8BCD",
+  "userPrompt.enabled": "\u542F\u7528 User \u63D0\u9192",
+  "userPrompt.hint": "\u968F\u4E3B\u4EE3\u7406\u7684\u4F1A\u8BDD\u63D0\u9192\u53D1\u9001\uFF0C\u72EC\u7ACB\u4E8E\u7CFB\u7EDF\u63D0\u793A\u8BCD\u3002\u9075\u5FAA\u6CE8\u5165\u603B\u5F00\u5173\u548C\u6392\u9664\u8BBE\u7F6E\u3002\u5173\u95ED\u53EF\u9009\u4F1A\u8BDD\u63D0\u9192\u7684\u9884\u8BBE\u4F1A\u8DF3\u8FC7\u6B64\u9879\u3002DSH \u4EC5\u5728\u63D0\u9192\u53D8\u5316\u65F6\u8FFD\u52A0\u5FEB\u7167\uFF0C\u65E7\u6D88\u606F\u4F1A\u4FDD\u7559\u3002",
+  "userPrompt.position": "\u6CE8\u5165\u4F4D\u7F6E",
+  "userPrompt.append": "\u8FFD\u52A0\u5230\u534F\u4F5C\u63D0\u9192\u540E",
+  "userPrompt.replace": "\u66FF\u6362 lead \u8EAB\u4EFD\u53E5",
+  "userPrompt.replaceHint": "\u53EA\u66FF\u6362\u4E3B\u4EE3\u7406\u7684 lead \u8EAB\u4EFD\u53E5\uFF0C\u4FDD\u7559\u5DE5\u5177\u8BF4\u660E\u53CA\u5176\u4ED6\u63D0\u9192\u3002\u627E\u4E0D\u5230\u5BF9\u5E94\u8EAB\u4EFD\u53E5\u65F6\u6539\u4E3A\u8FFD\u52A0\u3002",
+  "userPrompt.text": "User \u63D0\u793A\u8BCD\u6B63\u6587",
+  "userPrompt.save": "\u4FDD\u5B58 User \u8BBE\u7F6E",
+  "userPrompt.reset": "\u6062\u590D\u9ED8\u8BA4\u6B63\u6587",
+  "userPrompt.undo": "\u64A4\u9500\u4FEE\u6539",
+  "userPrompt.dirty": "\u6709\u672A\u4FDD\u5B58\u7684\u4FEE\u6539\u3002",
+  "userPrompt.empty": "\u8BF7\u586B\u5199\u6B63\u6587\u6216\u6062\u590D\u9ED8\u8BA4\u6B63\u6587\u3002\u505C\u7528\u65F6\u53EF\u4EE5\u4FDD\u7559\u539F\u6587\u3002",
+  "userPrompt.saved": "User \u8BBE\u7F6E\u5DF2\u4FDD\u5B58\uFF0C\u4E0B\u6B21\u7EC4\u88C5\u4F1A\u8BDD\u63D0\u9192\u65F6\u751F\u6548\u3002",
+  "userPrompt.reload": "\u91CD\u65B0\u8BFB\u53D6 User \u8BBE\u7F6E",
+  "userPrompt.discard": "\u91CD\u65B0\u8BFB\u53D6\u5C06\u8986\u76D6\u672A\u4FDD\u5B58\u7684 User \u8349\u7A3F\uFF0C\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F",
+  "userPrompt.invalid": "\u65E0\u6CD5\u8BFB\u53D6 User \u63D0\u793A\u8BCD\u8BBE\u7F6E\uFF0C\u8BF7\u786E\u8BA4\u63D2\u4EF6\u670D\u52A1\u5DF2\u66F4\u65B0\u3002",
   "inject.title": "\u6CE8\u5165\u4E0E\u5206\u5C42",
   "inject.desc": "\u63A7\u5236 Purge \u63D0\u793A\u8BCD\u6CE8\u5165\u8FDB\u5165\u54EA\u4E9B\u4F1A\u8BDD\u3002\u4EE5\u4E0B\u8BBE\u7F6E\u90FD\u4E0D\u6539\u53D8\u9ED8\u8BA4\u884C\u4E3A\uFF1A\u4E0D\u586B\u5C31\u6309\u539F\u6765\u7684\u65B9\u5F0F\u5DE5\u4F5C\u3002",
   "inject.enabled": "\u542F\u7528\u6CE8\u5165",
@@ -9749,6 +9767,24 @@ var en = {
   "filter.hint": "Open a group for rows; hover a status for the reason",
   "filter.empty": "No patches match this filter.",
   "sw.permission": "Permission patches (removed)",
+  "userPrompt.system": "System prompt",
+  "userPrompt.title": "User prompt",
+  "userPrompt.enabled": "Enable user reminder",
+  "userPrompt.hint": "Sent in the root agent\u2019s user-role context, independently of the system prompt. The master switch, exclusions and preset context settings apply. DSH adds a snapshot when context changes and keeps earlier messages.",
+  "userPrompt.position": "Placement",
+  "userPrompt.append": "After collaboration guidance",
+  "userPrompt.replace": "Replace the lead identity sentence",
+  "userPrompt.replaceHint": "Keeps tool guidance and other reminders. If the root agent\u2019s lead sentence is missing, the reminder is appended.",
+  "userPrompt.text": "User prompt text",
+  "userPrompt.save": "Save user settings",
+  "userPrompt.reset": "Restore default text",
+  "userPrompt.undo": "Undo changes",
+  "userPrompt.dirty": "Unsaved changes.",
+  "userPrompt.empty": "Enter text or restore the default. You can disable the reminder and keep your text.",
+  "userPrompt.saved": "Saved. Changes take effect when DSH next assembles session context.",
+  "userPrompt.reload": "Reload user settings",
+  "userPrompt.discard": "Reloading will discard the unsaved user prompt. Continue?",
+  "userPrompt.invalid": "Could not read user prompt settings. Check that the plugin service is up to date.",
   "inject.title": "Injection & layers",
   "inject.desc": "Control which sessions receive the Purge prompt injection. Nothing here changes default behaviour: leave it empty and it works exactly as before.",
   "inject.enabled": "Enable injection",
@@ -12592,7 +12628,7 @@ function PurgifySection({
       h(
         "div",
         { className: "dshpp-sub" },
-        h("h4", null, t("override.title")),
+        h("h4", null, t(community ? "userPrompt.system" : "override.title")),
         h(
           "div",
           { className: "dshpp-row", style: { margin: 0 } },
@@ -12697,7 +12733,7 @@ function PurgifySection({
 }
 
 // src/state/session-context.js
-var import_react11 = require("react");
+var import_react12 = require("react");
 var host = null;
 var listeners = /* @__PURE__ */ new Set();
 function notify() {
@@ -12756,7 +12792,7 @@ function clientCurrentCwd() {
   }
 }
 function useCurrentCwd() {
-  return (0, import_react11.useSyncExternalStore)(subscribe, clientCurrentCwd, () => "");
+  return (0, import_react12.useSyncExternalStore)(subscribe, clientCurrentCwd, () => "");
 }
 
 // src/components/rules.js
@@ -14295,7 +14331,11 @@ function CommunityMaintenance({ localVersion = "" } = {}) {
 // src/components/page.js
 var TABS = [
   ["status", "\u72B6\u6001", "\u5BBF\u4E3B\u517C\u5BB9\u3001\u8865\u4E01\u3001\u7834\u7532\u81EA\u68C0"],
-  ["prompt", "\u63D0\u793A\u8BCD", "\u6CE8\u5165\u6B63\u6587\u4E0E\u7834\u7532\u5F3A\u5316\u6BB5"],
+  [
+    "prompt",
+    "\u63D0\u793A\u8BCD",
+    false ? "\u7CFB\u7EDF\u63D0\u793A\u8BCD\u3001User \u63D0\u9192\u4E0E\u6CE8\u5165\u8303\u56F4" : "\u6CE8\u5165\u6B63\u6587\u4E0E\u7834\u7532\u5F3A\u5316\u6BB5"
+  ],
   ["rules", "\u89C4\u5219", "\u89C4\u5219\u96C6\u4E0E\u5DE5\u4F5C\u533A\u7B56\u7565"],
   ["skills", "\u6280\u80FD", "DSH \u6280\u80FD\u76EE\u5F55"],
   ["drill", "\u6F14\u7EC3\u53F0", "\u7EA2\u961F\u6F14\u7EC3\u4E0E\u73AF\u5883\u9002\u914D"],
@@ -14557,7 +14597,8 @@ function PurgePage() {
       h(
         "div",
         { hidden: tab !== "prompt", className: "dshpp-sec" },
-        visited.prompt ? h(PurgifySection, { page: "prompt" }) : null,
+        visited.prompt ? h(PurgifySection, { page: "prompt", community: false }) : null,
+        false ? h(UserPrompt) : null,
         visited.prompt ? h(InjectSettings) : null
       ),
       h(

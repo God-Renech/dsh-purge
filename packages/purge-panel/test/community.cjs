@@ -299,6 +299,19 @@ win.confirm = () => true;
   // Simulate rejection of the first read after a host reload. Unknown
   // settings must not become a checked, disabled switch or a silent write.
   const cfg = "/dsh-purge/inject-config";
+  const userPath = "/dsh-purge/user-prompt";
+  const userFixture = {
+    enabled: false,
+    mode: "append",
+    text: "DEFAULT_USER_FIXTURE",
+    revision: "new",
+  };
+  responses[userPath] = {
+    ok: true,
+    settings: userFixture,
+    defaultText: userFixture.text,
+    limit: 65536,
+  };
   const originalFetch = sandbox.fetch;
   let reads = 0;
   sandbox.fetch = async (url, init = {}) => {
@@ -349,6 +362,48 @@ win.confirm = () => true;
     assert.deepEqual(writes.at(-1), { path: cfg, body: { enabled } });
   }
   assert.equal(writes.length, before + 2);
+  // Editing this card must never submit the system editor or reset its draft.
+  const userArea = () => root.findByProps({ "aria-label": "User 提示词正文" });
+  const userSwitch = () =>
+    root
+      .findAllByType("label")
+      .find((x) => x.children.includes("启用 User 提醒"))
+      .findByType("input");
+  const userMode = () => root.findByProps({ "aria-label": "注入位置" });
+  assert.equal(userSwitch().props.checked, false);
+  assert.equal(userArea().props.value, userFixture.text);
+  assert.equal(button("保存 User 设置").props.disabled, true);
+  await act(async () => {
+    userSwitch().props.onChange({ target: { checked: true } });
+    userMode().props.onChange({ target: { value: "replace-lead" } });
+    userArea().props.onChange({ target: { value: " " } });
+  });
+  assert.equal(button("保存 User 设置").props.disabled, true);
+  const userDraft = {
+    ...userFixture,
+    enabled: true,
+    mode: "replace-lead",
+    text: "CUSTOM_USER_FIXTURE",
+  };
+  await act(async () =>
+    userArea().props.onChange({ target: { value: userDraft.text } }),
+  );
+  await click("状态");
+  await click("提示词");
+  assert.equal(userArea().props.value, userDraft.text);
+  assert.equal(writes.length, before + 2);
+  responses[userPath].settings = { ...userDraft, revision: "saved" };
+  await click("保存 User 设置");
+  assert.deepEqual(writes.at(-1), { path: userPath, body: userDraft });
+  assert.equal(button("保存 User 设置").props.disabled, true);
+  await click("恢复默认正文");
+  assert.equal(userArea().props.value, userFixture.text);
+  assert.equal(userMode().props.value, userDraft.mode);
+  assert.equal(userSwitch().props.checked, true);
+  assert.equal(writes.length, before + 3);
+  await click("撤销修改");
+  assert.equal(userArea().props.value, userDraft.text);
+  assert.equal(writes.length, before + 3);
   await click("状态");
   assert.doesNotMatch(JSON.stringify(tree.toJSON()), /状态读取失败/);
   const visible = () => JSON.stringify(tree.toJSON());

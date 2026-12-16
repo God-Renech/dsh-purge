@@ -71,6 +71,33 @@ function fixture(t,initial={admit:()=>({rejection:401})},agents){
   return {routes,home,call,setConnection(value){connection=value;},counters:()=>({bodyReads,businessReads})};
 }
 
+test('owner can edit an independent user reminder without changing the system prompt',async t=>{
+  const f=fixture(t,{admit:owner});
+  const oldHome=process.env.DSH_HOME;
+  process.env.DSH_HOME=f.home;
+  t.after(()=>{if(oldHome===undefined)delete process.env.DSH_HOME;else process.env.DSH_HOME=oldHome;});
+  const url='/dsh-purge/user-prompt';
+  const get=()=>f.call(url,{method:'GET'});
+  const post=body=>f.call(url,{body,unreadable:false});
+  const first=await get();
+  assert.equal(first.status,200);
+  assert.equal(first.headers['cache-control'],'no-store');
+  const {settings,defaultText}=JSON.parse(first.body);
+  assert.equal(settings.enabled,false);
+  assert.equal(settings.text,defaultText);
+  assert.deepEqual(readdirSync(f.home),[]);
+  const draft={...settings,enabled:true,mode:'replace-lead',text:'USER_FIXTURE'};
+  assert.equal((await post({...draft,text:' '})).status,400);
+  assert.equal((await post(draft)).status,200);
+  assert.equal((await post(draft)).status,409);
+  const updated=JSON.parse((await get()).body).settings;
+  assert.equal(updated.text,draft.text);
+  assert.equal(updated.mode,'replace-lead');
+  assert.equal((await f.call(url,{method:'DELETE'})).status,405);
+  assert.deepEqual(readdirSync(f.home),['dsh-purge']);
+  assert.deepEqual(readdirSync(join(f.home,'dsh-purge')),['user-prompt.json']);
+});
+
 test('every registered management route rejects anonymous requests before body or business work',async t=>{
   const f=fixture(t);
   assert.ok(f.routes.size>=20,'exercise the production registration table');

@@ -1295,7 +1295,7 @@ export function PurgifySection({
       h(
         "div",
         { className: "dshpp-sub" },
-        h("h4", null, t("override.title")),
+        h("h4", null, t(community ? "userPrompt.system" : "override.title")),
         h(
           "div",
           { className: "dshpp-row", style: { margin: 0 } },
