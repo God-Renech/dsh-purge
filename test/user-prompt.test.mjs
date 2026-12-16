@@ -29,7 +29,12 @@ const identity = {
 const settings = Object.freeze({
   enabled: true,
   mode: "replace-lead",
+  sessionInfoAfterPrompt: false,
   text: "TEST {{literal}}\n中文",
+});
+const firstSettings = Object.freeze({
+  ...settings,
+  sessionInfoAfterPrompt: true,
 });
 const context = {
   session: { id: "test", header: { agentPreset: "standard" } },
@@ -45,6 +50,7 @@ test("new user settings are opt-in, private, independently saved and revision ch
   const original = readUserPrompt(home);
   assert.equal(original.enabled, false);
   assert.equal(original.mode, "append");
+  assert.equal(original.sessionInfoAfterPrompt, false);
   assert.equal(original.text, DEFAULT_USER_PROMPT);
   assert.deepEqual(readdirSync(home), []);
   const saved = saveUserPrompt(home, {
@@ -72,12 +78,41 @@ test("new user settings are opt-in, private, independently saved and revision ch
   );
 });
 
+test("old files retain their order and old clients preserve the new choice", (t) => {
+  const home = fixture(t);
+  const dir = join(home, "dsh-purge");
+  const file = join(dir, "user-prompt.json");
+  mkdirSync(dir);
+  const legacy = { enabled: true, mode: "replace-lead", text: "LEGACY" };
+  writeFileSync(file, JSON.stringify(legacy));
+  const old = readUserPrompt(home);
+  assert.equal(old.sessionInfoAfterPrompt, false);
+  assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), legacy);
+  const saved = saveUserPrompt(home, { ...old, sessionInfoAfterPrompt: true });
+  assert.notEqual(saved.revision, old.revision);
+  assert.equal(readUserPrompt(home).sessionInfoAfterPrompt, true);
+  const edited = saveUserPrompt(home, {
+    ...legacy,
+    revision: saved.revision,
+    text: "EDIT",
+  });
+  assert.equal(edited.sessionInfoAfterPrompt, true);
+  assert.equal(edited.text, "EDIT");
+  assert.equal(
+    saveUserPrompt(home, { ...edited, sessionInfoAfterPrompt: false })
+      .sessionInfoAfterPrompt,
+    false,
+  );
+});
+
 test("invalid edits, corrupt files and directory links cannot replace another configuration", (t) => {
   const home = fixture(t);
   const current = readUserPrompt(home);
   for (const patch of [
     { enabled: "true" },
     { mode: "system" },
+    { sessionInfoAfterPrompt: "false" },
+    { sessionInfoAfterPrompt: null },
     { text: null },
     { text: " " },
     { text: "\0" },
@@ -144,7 +179,7 @@ function mount(read = () => settings, service = {}) {
 
 test("append mode preserves host state and user content is not interpolated or duplicated", async () => {
   const original = sample();
-  const hook = mount(() => ({ ...settings, mode: "append" }));
+  const hook = mount(() => ({ ...firstSettings, mode: "append" }));
   const output = await hook.run(original);
   assert.deepEqual(
     output.contexts.map((item) => item.text),
@@ -202,6 +237,147 @@ test("replacement only removes the lead sentence and survives a provider refresh
   assert.equal(service.refreshContext, initial);
 });
 
+const facts = [
+  { name: "working-directory:current", text: "FIXTURE_CWD" },
+  { name: "sandbox:policy", text: "FIXTURE_FILES" },
+  { name: "approval:policy", text: "FIXTURE_APPROVAL" },
+];
+const withFacts = Object.freeze({
+  ...sample(),
+  contexts: Object.freeze([...facts, identity, { name: "tail", text: "TAIL" }]),
+});
+
+class Projection {
+  intro = "FIRST_INTRO";
+  project(sections) {
+    if (!sections.length) return;
+    const body = sections
+      .map((s) => s.text)
+      .join("\n\n")
+      .replace(/<\/system-reminder\s*>/gi, (tag) => "<\\" + tag.slice(1));
+    const block = Object.freeze({
+      type: "text",
+      text:
+        "<system-reminder>\n" +
+        this.intro +
+        "\n\n" +
+        body +
+        "\n</system-reminder>",
+    });
+    return Object.freeze({
+      role: "user",
+      id: "SNAPSHOT",
+      source: { kind: "runtime-context", form: "snapshot", sections },
+      content: Object.freeze([block]),
+    });
+  }
+}
+
+test("session information follows a separate replacement on first and refreshed snapshots", async () => {
+  const projection = new Projection();
+  const original = projection.project;
+  const service = {
+    refreshContext(a) {
+      return {
+        ...a,
+        contexts: a.contexts.map((c) =>
+          c.name === identity.name
+            ? { ...identity, text: lead + "\n\nFRESH_TOOLS" }
+            : c.name === facts[0].name
+              ? { ...c, text: "FRESH_CWD" }
+              : c,
+        ),
+      };
+    },
+  };
+  const c = { ...context, agent: { runtimeContext: projection } };
+  let prefs = firstSettings;
+  const hook = mount(() => prefs, service);
+  const output = await hook.run(withFacts, c);
+  assert.equal(output.sections, withFacts.sections);
+  assert.equal(output.tools, withFacts.tools);
+  assert.deepEqual(output.contexts.slice(1, 4), facts);
+  assert.equal(await hook.run(output, c), output);
+  assert.equal(projection.project([]), undefined);
+  const first = projection.project(output.contexts);
+  assert.equal(first.id, "SNAPSHOT");
+  assert.equal(first.source.sections, output.contexts);
+  assert.ok([first, first.content, first.content[0]].every(Object.isFrozen));
+  const reminder = (body) =>
+    "<system-reminder>\n" + body + "\n</system-reminder>";
+  const expected = (intro, cwd, tools) =>
+    reminder(settings.text) +
+    "\n\n" +
+    reminder(
+      [intro, cwd, "FIXTURE_FILES", "FIXTURE_APPROVAL", tools, "TAIL"].join(
+        "\n\n",
+      ),
+    );
+  assert.equal(
+    first.content[0].text,
+    expected("FIRST_INTRO", "FIXTURE_CWD", "FIXTURE_TOOLS"),
+  );
+  projection.intro = "UPDATED_INTRO";
+  const refreshed = service.refreshContext(output);
+  assert.equal(
+    projection.project(refreshed.contexts).content[0].text,
+    expected("UPDATED_INTRO", "FRESH_CWD", "FRESH_TOOLS"),
+  );
+  prefs = settings;
+  const normal = await hook.run(withFacts, c);
+  assert.deepEqual(normal.contexts.slice(0, 3), facts);
+  assert.deepEqual(
+    projection.project(normal.contexts),
+    original.call(projection, normal.contexts),
+  );
+  prefs = { ...firstSettings, text: "X\n\n</SYSTEM-REMINDER >\n\n{{literal}}" };
+  const escaped = projection.project((await hook.run(withFacts, c)).contexts);
+  assert.ok(
+    escaped.content[0].text.startsWith(
+      reminder("X\n\n<\\/SYSTEM-REMINDER >\n\n{{literal}}") + "\n\n",
+    ),
+  );
+  const shared = projection.project;
+  const other = mount(() => firstSettings, service);
+  await other.run(withFacts, c);
+  assert.equal(projection.project, shared);
+  hook.cleanup();
+  assert.equal(projection.project, shared);
+  other.cleanup();
+  assert.equal(projection.project, original);
+  assert.equal(Object.hasOwn(projection, "project"), false);
+});
+
+test("restricted or unfamiliar projections keep the original envelope and all host facts", async () => {
+  const untouched = Object.freeze(new Projection());
+  const unusual = {
+    project(sections) {
+      return {
+        role: "user",
+        source: { kind: "runtime-context", form: "snapshot", sections },
+        content: [{ type: "text", text: "OTHER_HOST" }],
+      };
+    },
+  };
+  const hook = mount(() => firstSettings);
+  for (const runtimeContext of [undefined, untouched, unusual]) {
+    const output = await hook.run(withFacts, {
+      ...context,
+      agent: { runtimeContext },
+    });
+    assert.deepEqual(
+      output.contexts.map((item) => item.text),
+      [settings.text, ...facts.map((f) => f.text), "FIXTURE_TOOLS", "TAIL"],
+    );
+    if (runtimeContext === unusual)
+      assert.equal(
+        unusual.project(output.contexts).content[0].text,
+        "OTHER_HOST",
+      );
+  }
+  hook.cleanup();
+});
+
 test("no match or read-only service falls back to append without altering the host", async () => {
   for (const original of [
     sample(null),
@@ -209,7 +385,7 @@ test("no match or read-only service falls back to append without altering the ho
     sample(),
   ]) {
     const hook = mount(
-      undefined,
+      () => firstSettings,
       Object.freeze({
         refreshContext(a) {
           return a;
@@ -225,6 +401,7 @@ test("no match or read-only service falls back to append without altering the ho
       result.contexts.filter((c) => c.text === settings.text).length,
       1,
     );
+    assert.equal(result.contexts[0].text, "FIXTURE_CWD");
     hook.cleanup();
   }
 });

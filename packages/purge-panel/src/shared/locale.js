@@ -150,6 +150,9 @@ export const zh = {
   "userPrompt.replace": "替换 lead 身份句",
   "userPrompt.replaceHint":
     "只替换主代理的 lead 身份句，保留工具说明及其他提醒。找不到对应身份句时改为追加。",
+  "userPrompt.sessionAfter": "将会话信息放在替换提示词之后",
+  "userPrompt.sessionAfterHint":
+    "自定义正文排在会话说明、工作目录、文件权限和审批信息之前。实际权限不变。",
   "userPrompt.text": "User 提示词正文",
   "userPrompt.save": "保存 User 设置",
   "userPrompt.reset": "恢复默认正文",
@@ -709,6 +712,10 @@ export const en = {
   "userPrompt.replace": "Replace the lead identity sentence",
   "userPrompt.replaceHint":
     "Keeps tool guidance and other reminders. If the root agent’s lead sentence is missing, the reminder is appended.",
+  "userPrompt.sessionAfter":
+    "Place session information after the replacement prompt",
+  "userPrompt.sessionAfterHint":
+    "Show your text first, followed by the session introduction, working directory, file policy and approval settings. Permissions stay unchanged.",
   "userPrompt.text": "User prompt text",
   "userPrompt.save": "Save user settings",
   "userPrompt.reset": "Restore default text",

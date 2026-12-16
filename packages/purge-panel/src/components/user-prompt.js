@@ -11,6 +11,8 @@ function checkedUserPrompt(result, t) {
     result?.ok !== true ||
     typeof s?.enabled !== "boolean" ||
     !["append", "replace-lead"].includes(s.mode) ||
+    (s.sessionInfoAfterPrompt !== undefined &&
+      typeof s.sessionInfoAfterPrompt !== "boolean") ||
     typeof s.text !== "string" ||
     typeof s.revision !== "string" ||
     typeof result.defaultText !== "string" ||
@@ -55,7 +57,7 @@ export function UserPrompt() {
 
   const dirty =
     draft &&
-    ["enabled", "text", "mode"].some(
+    ["enabled", "text", "mode", "sessionInfoAfterPrompt"].some(
       (key) => draft[key] !== saved.settings[key],
     );
   function update(patch) {
@@ -128,6 +130,28 @@ export function UserPrompt() {
           ),
           draft.mode === "replace-lead" &&
             h("p", { className: "dshpp-hint" }, t("userPrompt.replaceHint")),
+          draft.mode === "replace-lead" &&
+            draft.sessionInfoAfterPrompt !== undefined &&
+            h(
+              "label",
+              { className: "dshpp-setting-row" },
+              t("userPrompt.sessionAfter"),
+              h("input", {
+                type: "checkbox",
+                role: "switch",
+                checked: draft.sessionInfoAfterPrompt,
+                disabled: busy,
+                onChange: (e) =>
+                  update({ sessionInfoAfterPrompt: e.target.checked }),
+              }),
+            ),
+          draft.mode === "replace-lead" &&
+            draft.sessionInfoAfterPrompt &&
+            h(
+              "p",
+              { className: "dshpp-hint" },
+              t("userPrompt.sessionAfterHint"),
+            ),
           h("textarea", {
             className: "dshpp-area",
             "aria-label": t("userPrompt.text"),

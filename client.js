@@ -9278,6 +9278,8 @@ var zh = {
   "userPrompt.append": "\u8FFD\u52A0\u5230\u534F\u4F5C\u63D0\u9192\u540E",
   "userPrompt.replace": "\u66FF\u6362 lead \u8EAB\u4EFD\u53E5",
   "userPrompt.replaceHint": "\u53EA\u66FF\u6362\u4E3B\u4EE3\u7406\u7684 lead \u8EAB\u4EFD\u53E5\uFF0C\u4FDD\u7559\u5DE5\u5177\u8BF4\u660E\u53CA\u5176\u4ED6\u63D0\u9192\u3002\u627E\u4E0D\u5230\u5BF9\u5E94\u8EAB\u4EFD\u53E5\u65F6\u6539\u4E3A\u8FFD\u52A0\u3002",
+  "userPrompt.sessionAfter": "\u5C06\u4F1A\u8BDD\u4FE1\u606F\u653E\u5728\u66FF\u6362\u63D0\u793A\u8BCD\u4E4B\u540E",
+  "userPrompt.sessionAfterHint": "\u81EA\u5B9A\u4E49\u6B63\u6587\u6392\u5728\u4F1A\u8BDD\u8BF4\u660E\u3001\u5DE5\u4F5C\u76EE\u5F55\u3001\u6587\u4EF6\u6743\u9650\u548C\u5BA1\u6279\u4FE1\u606F\u4E4B\u524D\u3002\u5B9E\u9645\u6743\u9650\u4E0D\u53D8\u3002",
   "userPrompt.text": "User \u63D0\u793A\u8BCD\u6B63\u6587",
   "userPrompt.save": "\u4FDD\u5B58 User \u8BBE\u7F6E",
   "userPrompt.reset": "\u6062\u590D\u9ED8\u8BA4\u6B63\u6587",
@@ -9775,6 +9777,8 @@ var en = {
   "userPrompt.append": "After collaboration guidance",
   "userPrompt.replace": "Replace the lead identity sentence",
   "userPrompt.replaceHint": "Keeps tool guidance and other reminders. If the root agent\u2019s lead sentence is missing, the reminder is appended.",
+  "userPrompt.sessionAfter": "Place session information after the replacement prompt",
+  "userPrompt.sessionAfterHint": "Show your text first, followed by the session introduction, working directory, file policy and approval settings. Permissions stay unchanged.",
   "userPrompt.text": "User prompt text",
   "userPrompt.save": "Save user settings",
   "userPrompt.reset": "Restore default text",
@@ -11207,7 +11211,7 @@ function InjectSettings() {
 var USER_PROMPT_PATH = "/dsh-purge/user-prompt";
 function checkedUserPrompt(result, t) {
   const s = result?.settings;
-  if (result?.ok !== true || typeof s?.enabled !== "boolean" || !["append", "replace-lead"].includes(s.mode) || typeof s.text !== "string" || typeof s.revision !== "string" || typeof result.defaultText !== "string" || !Number.isInteger(result.limit) || result.limit < 1)
+  if (result?.ok !== true || typeof s?.enabled !== "boolean" || !["append", "replace-lead"].includes(s.mode) || s.sessionInfoAfterPrompt !== void 0 && typeof s.sessionInfoAfterPrompt !== "boolean" || typeof s.text !== "string" || typeof s.revision !== "string" || typeof result.defaultText !== "string" || !Number.isInteger(result.limit) || result.limit < 1)
     throw new Error(t("userPrompt.invalid"));
   return result;
 }
@@ -11237,7 +11241,7 @@ function UserPrompt() {
       active = false;
     };
   }, [attempt]);
-  const dirty = draft && ["enabled", "text", "mode"].some(
+  const dirty = draft && ["enabled", "text", "mode", "sessionInfoAfterPrompt"].some(
     (key) => draft[key] !== saved.settings[key]
   );
   function update(patch) {
@@ -11307,6 +11311,23 @@ function UserPrompt() {
         )
       ),
       draft.mode === "replace-lead" && h("p", { className: "dshpp-hint" }, t("userPrompt.replaceHint")),
+      draft.mode === "replace-lead" && draft.sessionInfoAfterPrompt !== void 0 && h(
+        "label",
+        { className: "dshpp-setting-row" },
+        t("userPrompt.sessionAfter"),
+        h("input", {
+          type: "checkbox",
+          role: "switch",
+          checked: draft.sessionInfoAfterPrompt,
+          disabled: busy,
+          onChange: (e) => update({ sessionInfoAfterPrompt: e.target.checked })
+        })
+      ),
+      draft.mode === "replace-lead" && draft.sessionInfoAfterPrompt && h(
+        "p",
+        { className: "dshpp-hint" },
+        t("userPrompt.sessionAfterHint")
+      ),
       h("textarea", {
         className: "dshpp-area",
         "aria-label": t("userPrompt.text"),

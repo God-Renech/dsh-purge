@@ -303,6 +303,7 @@ win.confirm = () => true;
   const userFixture = {
     enabled: false,
     mode: "append",
+    sessionInfoAfterPrompt: false,
     text: "DEFAULT_USER_FIXTURE",
     revision: "new",
   };
@@ -370,6 +371,12 @@ win.confirm = () => true;
       .find((x) => x.children.includes("启用 User 提醒"))
       .findByType("input");
   const userMode = () => root.findByProps({ "aria-label": "注入位置" });
+  const sessionAfter = () =>
+    root
+      .findAllByType("label")
+      .find((x) => x.children.includes("将会话信息放在替换提示词之后"))
+      ?.findByType("input");
+  assert.equal(sessionAfter(), undefined);
   assert.equal(userSwitch().props.checked, false);
   assert.equal(userArea().props.value, userFixture.text);
   assert.equal(button("保存 User 设置").props.disabled, true);
@@ -379,10 +386,15 @@ win.confirm = () => true;
     userArea().props.onChange({ target: { value: " " } });
   });
   assert.equal(button("保存 User 设置").props.disabled, true);
+  assert.equal(sessionAfter().props.checked, false);
+  await act(async () =>
+    sessionAfter().props.onChange({ target: { checked: true } }),
+  );
   const userDraft = {
     ...userFixture,
     enabled: true,
     mode: "replace-lead",
+    sessionInfoAfterPrompt: true,
     text: "CUSTOM_USER_FIXTURE",
   };
   await act(async () =>
@@ -391,15 +403,32 @@ win.confirm = () => true;
   await click("状态");
   await click("提示词");
   assert.equal(userArea().props.value, userDraft.text);
+  assert.equal(sessionAfter().props.checked, true);
   assert.equal(writes.length, before + 2);
   responses[userPath].settings = { ...userDraft, revision: "saved" };
   await click("保存 User 设置");
   assert.deepEqual(writes.at(-1), { path: userPath, body: userDraft });
   assert.equal(button("保存 User 设置").props.disabled, true);
+  await act(async () =>
+    sessionAfter().props.onChange({ target: { checked: false } }),
+  );
+  assert.equal(!!button("保存 User 设置").props.disabled, false);
+  await click("撤销修改");
+  assert.equal(sessionAfter().props.checked, true);
+  await act(async () =>
+    userMode().props.onChange({ target: { value: "append" } }),
+  );
+  assert.equal(sessionAfter(), undefined);
+  await act(async () =>
+    userMode().props.onChange({ target: { value: "replace-lead" } }),
+  );
+  assert.equal(sessionAfter().props.checked, true);
+  assert.equal(button("保存 User 设置").props.disabled, true);
   await click("恢复默认正文");
   assert.equal(userArea().props.value, userFixture.text);
   assert.equal(userMode().props.value, userDraft.mode);
   assert.equal(userSwitch().props.checked, true);
+  assert.equal(sessionAfter().props.checked, true);
   assert.equal(writes.length, before + 3);
   await click("撤销修改");
   assert.equal(userArea().props.value, userDraft.text);
